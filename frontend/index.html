@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestão de Bolsas - D6</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #1e3a5f 0%, #0d2137 100%);
+            color: white;
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .sidebar-header p {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        .nav-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .nav-item.active {
+            background: rgba(255,255,255,0.1);
+            border-left-color: #3b82f6;
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 20px 30px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1e3a5f;
+        }
+
+        /* Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1e3a5f;
+        }
+
+        .stat-card .change {
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .stat-card .change.positive { color: #10b981; }
+        .stat-card .change.negative { color: #ef4444; }
+
+        /* Table */
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-box input {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            width: 250px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: #666;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-ativo { background: #dcfce7; color: #166534; }
+        .status-encerrado { background: #fee2e2; color: #991b1b; }
+        .status-pendente { background: #fef3c7; color: #92400e; }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 6px;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+
+        .action-btn:hover { opacity: 1; }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            width: 500px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .modal-header h2 {
+            font-size: 18px;
+            color: #1e3a5f;
+        }
+
+        .modal-header p {
+            font-size: 13px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* Simulador */
+        .simulator-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .simulator-params {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .result-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .result-card {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .result-card h4 {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .result-card .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e3a5f;
+        }
+
+        .result-card .value.positive { color: #10b981; }
+        .result-card .value.negative { color: #ef4444; }
+
+        /* Pagamentos */
+        .payment-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .bolsista-select {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .bolsista-option {
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .bolsista-option:hover {
+            border-color: #3b82f6;
+        }
+
+        .bolsista-option.selected {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .payment-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .loading i {
+            font-size: 32px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1e3a5f;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 2000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success { background: #10b981; }
+        .toast.error { background: #ef4444; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h1><i class="fas fa-graduation-cap"></i> Gestão de Bolsas</h1>
+                <p>Módulo D6 - Reajuste Automatizado</p>
+            </div>
+            
+            <div class="nav-item active" onclick="showPage('dashboard', event)">
+                <i class="fas fa-chart-pie"></i>
+                <span>Dashboard</span>
+            </div>
+            <div class="nav-item" onclick="showPage('bolsistas', event)">
+                <i class="fas fa-users"></i>
+                <span>Bolsistas</span>
+            </div>
+            <div class="nav-item" onclick="showPage('carreira', event)">
+                <i class="fas fa-layer-group"></i>
+                <span>Plano de Carreira</span>
+            </div>
+            <div class="nav-item" onclick="showPage('regras', event)">
+                <i class="fas fa-gavel"></i>
+                <span>Regras Normativas</span>
+            </div>
+            <div class="nav-item" onclick="showPage('projetos', event)">
+                <i class="fas fa-folder-open"></i>
+                <span>Projetos</span>
+            </div>
+            <div class="nav-item" onclick="showPage('alocacoes', event)">
+                <i class="fas fa-project-diagram"></i>
+                <span>Alocações</span>
+            </div>
+            <div class="nav-item" onclick="showPage('simulador', event)">
+                <i class="fas fa-calculator"></i>
+                <span>Simulador de Reajuste</span>
+            </div>
+            <div class="nav-item" onclick="showPage('pagamentos', event)">
+                <i class="fas fa-money-bill-wave"></i>
+                <span>Pagamentos</span>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard -->
+            <div id="page-dashboard" class="page active">
+                <div class="page-header">
+                    <h2 class="page-title">Dashboard</h2>
+                </div>
+                
+                <div class="stats-grid" id="dashboard-stats">
+                    <div class="stat-card">
+                        <h3>Bolsistas Ativos</h3>
+                        <div class="value" id="stat-bolsistas">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Projetos Ativos</h3>
+                        <div class="value" id="stat-projetos">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Orçamento Total</h3>
+                        <div class="value" id="stat-orcamento">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Valor Alocado</h3>
+                        <div class="value" id="stat-alocado">-</div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>Próximos Reajustes</h3>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Modalidade</th>
+                                <th>Percentual</th>
+                                <th>Vigência</th>
+                            </tr>
+                        </thead>
+                        <tbody id="proximos-reajustes">
+                            <tr><td colspan="3" class="loading"><i class="fas fa-spinner"></i></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Bolsistas -->
+            <div id="page-bolsistas" class="page">
+                <div class="page-header">
+                    <h2 class="page-title">Bolsistas</h2>
+                    <button class="btn btn-primary" onclick="openModal('bolsista')">
+                        <i class="fas fa-plus"></i> Adicionar
+                    </button>
+                </div>
+                
+                <div class="table-container">
+                    <div class="table-header">
+                        <div class="search-box">
+                            <input type="text" id="search-bolsistas" placeholder="Buscar bolsistas..." onkeyup="filterTable('bolsistas')">
+                        </div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome</th>
+                                <th>Modalidade</th>
+                                <th>Carreira</th>
+                                <th>Carga Hora</th>
+                                <th>Valor Hora</th>
+                                <th>Valor Mensal</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bolsistas-table">
+                            <tr><td colspan="9" class="loading"><i class="fas fa-spinner"></i></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Plano de Carreira -->
+            <div id="page-carreira" class="page">
+                <div class="page-header">
+                    <h2 class="page-title">Plano de Carreira</h2>
+                    <button class="btn btn-primary" onclick="openModal('carreira')">
+                        <i class="fas fa-plus"></i> Adicionar
+                    </button>
+                </div>
+                
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Carreira</th>
+                                <th>Função</th>
+                                <th>Nível</th>
+                                <th>Custo Hora Base</th>
+                                <th>Valor Máx 160h</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="carreira-table">
+                            <tr><td colspan="6" class="loading"><i class="fas fa-spinner"></i></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Regras Normativas -->
+            <div id="page-regras" class="page">
+                <div class="page-header">
+                    <h2 class="page-title">Regras Normativas</h2>
+                    <button class="btn btn-primary" onclick="openModal('regra')">
+                        <i class="fas fa-plus"></i> Adicionar
+                    </button>
+                </div>
+                
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Modalidade</th>
+                                <th>% Reajuste Anual</th>
+                                <th>Vigência</th>
+                                <th>Proporcional</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="regras-table">
+                            <tr><td colspan="5" class="loading"><i class="fas fa-spinner"></i></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Projetos -->
+            <div id="page-projetos" class="page">
+                <div class="page-header">
+                    <h2 class="page-title">Projetos</h2>
+                    <button class="btn btn-primary" onclick="openModal('projeto')">
+                        <i class="fas fa-plus"></i> Adicionar
+                    </button>
+                </div>
+                
+                <div class="table-container">
+                    <div class="table-header">
+                        <div class="search-box">
+                            <input type="text" id="search-projetos" placeholder="Buscar projetos..." onkeyup="filterTable('projetos')">
+                        </div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome</th>
+                                <th>Fonte Recurso</th>
+                                <th>Início</th>
+                                <th>Fim</th>
+                                <th>Orçamento</th>
+                                <th>Saldo</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="projetos-table">
+                            <tr><td colspan="9" class="loading"><i class="fas fa-spinner"></i></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Alocações -->
+            <div id="page-alocacoes" class="page">
+                <div class="page-header">
+                    <h2 class="page-title">Alocações nos Projetos</h2>
+                    <button class="btn btn-primary" onclick="openModal('alocacao')">
+                        <i class="fas fa-plus"></i> Adicionar
+                    </button>
+                </div>
+                
+                <div class="table-container">
+                    <div class="table-header">
+                        <div class="search-box">
+                            <input type="text" id="search-alocacoes" placeholder="Buscar alocações..." onkeyup="filterTable('alocacoes')">
+                        </div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Bolsista</th>
+                                <th>Projeto</th>
+                                <th>Carga Horária</th>
+                                <th>Valor</th>
+                                <th>Início</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="alocacoes-table">
+                            <tr><td colspan="7" class="loading"><i class="fas fa-spinner"></i></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Simulador -->
+            <div id="page-simulador" class="page">
+                <div class="page-header">
+                    <h2 class="page-title">Simulador de Reajuste</h2>
+                </div>
+                
+                <div class="simulator-panel">
+                    <h3 style="margin-bottom: 15px;">Parâmetros da Simulação</h3>
+                    <div class="simulator-params">
+                        <div class="form-group">
+                            <label>Percentual Global (%)</label>
+                            <input type="number" id="sim-percentual" step="0.01" placeholder="Ex: 7">
+                        </div>
+                        <div class="form-group">
+                            <label>Filtrar por Modalidade</label>
+                            <select id="sim-modalidade" multiple style="height: 100px;">
+                                <option value="Graduacao">Graduação</option>
+                                <option value="Mestrado">Mestrado</option>
+                                <option value="Doutorado">Doutorado</option>
+                                <option value="Especialista">Especialista</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Filtrar por Carreira</label>
+                            <select id="sim-carreira" multiple style="height: 100px;">
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="runSimulation()">
+                        <i class="fas fa-play"></i> Aplicar Reajuste
+                    </button>
+                </div>
+
+                <div class="result-cards" id="sim-results" style="display: none;">
+                    <div class="result-card">
+                        <h4>Total Atual</h4>
+                        <div class="value" id="sim-total-atual">R$ 0,00</div>
+                    </div>
+                    <div class="result-card">
+                        <h4>Total Reajustado</h4>
+                        <div class="value" id="sim-total-reajustado">R$ 0,00</div>
+                    </div>
+                    <div class="result-card">
+                        <h4>Impacto Mensal</h4>
+                        <div class="value positive" id="sim-impacto-mensal">+R$ 0,00</div>
+                    </div>
+                    <div class="result-card">
+                        <h4>Impacto Anual</h4>
+                        <div class="value positive" id="sim-impacto-anual">+R$ 0,00</div>
+                    </div>
+                </div>
+
+                <div class="table-container" id="sim-table-container" style="display: none;">
+                    <div class="table-header">
+                        <h3>Detalhamento por Bolsista</h3>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome</th>
+                                <th>Carreira</th>
+                                <th>Modalidade</th>
+                                <th>Valor Atual</th>
+                                <th>Valor Reajustado</th>
+                                <th>Diferença</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sim-table">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pagamentos -->
+            <div id="page-pagamentos" class="page">
+                <div class="page-header">
+                    <h2 class="page-title">Painel de Pagamentos</h2>
+                </div>
+                
+                <div class="payment-panel">
+                    <h3 style="margin-bottom: 15px;">Selecionar Bolsista</h3>
+                    <div class="bolsista-select" id="bolsista-select">
+                        <div class="loading"><i class="fas fa-spinner"></i></div>
+                    </div>
+                </div>
+
+                <div class="payment-panel" id="payment-details" style="display: none;">
+                    <h3 style="margin-bottom: 15px;">Detalhes do Pagamento</h3>
+                    <div id="payment-info"></div>
+                    
+                    <div class="payment-details">
+                        <div class="result-card">
+                            <h4>Valor Atual</h4>
+                            <div class="value" id="pay-valor-atual">R$ 0,00</div>
+                        </div>
+                        <div class="result-card">
+                            <h4>Valor com Reajuste</h4>
+                            <div class="value" id="pay-valor-reajuste">R$ 0,00</div>
+                        </div>
+                        <div class="result-card">
+                            <h4>Diferença</h4>
+                            <div class="value positive" id="pay-diferenca">+R$ 0,00</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 20px; text-align: right;">
+                        <button class="btn btn-success" onclick="confirmPayment()">
+                            <i class="fas fa-check"></i> Confirmar Pagamento
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="modal-bolsista">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modal-bolsista-title">Novo Bolsista</h2>
+                <p>Cadastre um novo bolsista no sistema</p>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>ID *</label>
+                        <input type="text" id="bolsista-id" required>
+                    </div>
+                    <div class="form-group">
+                        <label>CPF *</label>
+                        <input type="text" id="bolsista-cpf" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Nome *</label>
+                    <input type="text" id="bolsista-nome" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Modalidade</label>
+                        <select id="bolsista-modalidade">
+                            <option value="Graduacao">Graduação</option>
+                            <option value="Mestrado">Mestrado</option>
+                            <option value="Doutorado">Doutorado</option>
+                            <option value="Especialista">Especialista</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Carga Horária Mensal</label>
+                        <input type="number" id="bolsista-carga" value="80">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Carreira</label>
+                        <input type="text" id="bolsista-carreira">
+                    </div>
+                    <div class="form-group">
+                        <label>Função</label>
+                        <select id="bolsista-funcao">
+                            <option value="Júnior">Júnior</option>
+                            <option value="Pleno">Pleno</option>
+                            <option value="Sênior">Sênior</option>
+                            <option value="Especialista">Especialista</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nível</label>
+                        <input type="number" id="bolsista-nivel" value="1" min="1" max="3">
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="bolsista-status">
+                            <option value="Ativo">Ativo</option>
+                            <option value="Encerrado">Encerrado</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Data Início</label>
+                        <input type="date" id="bolsista-inicio">
+                    </div>
+                    <div class="form-group">
+                        <label>Data Fim</label>
+                        <input type="date" id="bolsista-fim">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('bolsista')">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveBolsista()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-carreira">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Novo Registro</h2>
+                <p>Defina a carreira, função, nível e valores base</p>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Carreira *</label>
+                    <input type="text" id="carreira-nome" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Função *</label>
+                        <select id="carreira-funcao">
+                            <option value="Júnior">Júnior</option>
+                            <option value="Pleno">Pleno</option>
+                            <option value="Sênior">Sênior</option>
+                            <option value="Especialista">Especialista</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Nível *</label>
+                        <input type="number" id="carreira-nivel" value="1" min="1" max="3">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Custo Hora Base (R$) *</label>
+                    <input type="number" id="carreira-custo" step="0.01" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('carreira')">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveCarreira()">Cadastrar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-regra">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Nova Regra Normativa</h2>
+                <p>Configure as regras de reajuste por modalidade</p>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Modalidade *</label>
+                    <select id="regra-modalidade">
+                        <option value="Graduacao">Graduação</option>
+                        <option value="Mestrado">Mestrado</option>
+                        <option value="Doutorado">Doutorado</option>
+                        <option value="Especialista">Especialista</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>% Reajuste Anual</label>
+                        <input type="number" id="regra-percentual" step="0.01" value="7">
+                    </div>
+                    <div class="form-group">
+                        <label>Vigência</label>
+                        <input type="date" id="regra-vigencia">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="regra-proporcional" checked> Reajuste Proporcional
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('regra')">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveRegra()">Cadastrar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-projeto">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Novo Projeto</h2>
+                <p>Preencha as informações do projeto</p>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>ID *</label>
+                        <input type="text" id="projeto-id" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nome *</label>
+                        <input type="text" id="projeto-nome" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Fonte de Recurso</label>
+                        <select id="projeto-fonte">
+                            <option value="EMBRAPII">EMBRAPII</option>
+                            <option value="Lei_Informatica">Lei de Informática</option>
+                            <option value="Convenio">Convênio</option>
+                            <option value="Recurso_Proprio">Recurso Próprio</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Centro de Custo</label>
+                        <input type="text" id="projeto-centro">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Data Início</label>
+                        <input type="date" id="projeto-inicio">
+                    </div>
+                    <div class="form-group">
+                        <label>Data Fim</label>
+                        <input type="date" id="projeto-fim">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Orçamento Total</label>
+                        <input type="number" id="projeto-orcamento" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>Saldo Disponível</label>
+                        <input type="number" id="projeto-saldo" step="0.01">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="projeto-status">
+                        <option value="Ativo">Ativo</option>
+                        <option value="Encerrado">Encerrado</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('projeto')">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveProjeto()">Cadastrar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-alocacao">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Nova Alocação</h2>
+                <p>Vincule um bolsista a um projeto com uma carga horária</p>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>ID *</label>
+                        <input type="text" id="alocacao-id" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Bolsista *</label>
+                        <select id="alocacao-bolsista">
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Projeto *</label>
+                        <select id="alocacao-projeto">
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Carga Horária Mensal *</label>
+                        <input type="number" id="alocacao-carga" value="40">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Data Início</label>
+                        <input type="date" id="alocacao-inicio">
+                    </div>
+                    <div class="form-group">
+                        <label>Data Fim</label>
+                        <input type="date" id="alocacao-fim">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('alocacao')">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveAlocacao()">Cadastrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
